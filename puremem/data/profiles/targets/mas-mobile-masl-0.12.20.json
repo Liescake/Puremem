@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "target",
+  "id": "mas-mobile-masl-0.12.20",
+  "name": "MASL Android Unofficial 0.12.20 (Ren'Py 6.99/7.x Py2)",
+  "mas_version": "0.12.20",
+  "affection_version": 2,
+  "extends": "mas-0.12.20",
+  "target_engine": "renpy6_py2",
+  "description": "International unofficial Android port (Traduction Club MASL 6.99 / V3.0.2) running MAS 0.12.20 on Ren'Py 6.99.14 / Python 2.7.",
+  "provenance": {
+    "sources": [
+      "New-Traduction-Club/MonikaAfterStory-Android-port (MASL V3.0.2)",
+      "New-Traduction-Club/MASL-6.99 (v1.0.1)",
+      "New-Traduction-Club/MonikaModDev-Unofficial-Android (v0.12.20-r1)"
+    ],
+    "generated_at": "2026-12-09"
+  },
+  "top_level_keys_add": [
+    "_gui_preference",
+    "_gui_preference_default",
+    "_masl_android_menu_enabled",
+    "_masl_fontsize_choice",
+    "_masl_fontsize_dialogue",
+    "_masl_fontsize_name",
+    "_masl_scrollbar_size",
+    "language"
+  ],
+  "databases_add": {
+    "event_database": [
+      "mas_reaction_gift_clothes_hatana_tracen_uniform"
+    ],
+    "_mas_event_init_lockdb": [
+      "mas_reaction_gift_clothes_hatana_tracen_uniform"
+    ],
+    "_mas_filereacts_reacted_map": [
+      "sunflower_necklace",
+      "tracenuniformcosplay"
+    ],
+    "_mas_filereacts_sprite_gifts": [
+      "sunflower_necklace",
+      "tracenuniformcosplay"
+    ],
+    "_mas_sprites_json_gifted_sprites": [
+      "sunflower_necklace",
+      "tracenuniformcosplay"
+    ],
+    "_mas_selspr_acs_db": [
+      "hatana_tracen_uniform_head_bow_white",
+      "hatana_uma_ears",
+      "orcaramelo_hatsune_miku_headset",
+      "orcaramelo_hatsune_miku_twinsquares",
+      "orcaramelo_sakuya_izayoi_headband",
+      "orcaramelo_sakuya_izayoi_strandbow"
+    ]
+  },
+  "submod_rules": [
+    {
+      "name": "MASL Android Launcher",
+      "prefixes": ["_masl_"]
+    }
+  ]
+}

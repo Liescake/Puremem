@@ -15,7 +15,7 @@
   - Strictly read-only (never modifies or fabricates affection values).
   - Checks `persistent` integrity, detects `_mas_affection_data` vs `_mas_affection_backups[-1]` mismatch risks before launch, and recommends the latest healthy official `persistent*.bak` in the same directory.
 - **Modular Profile System & Automatic Extractor** (`puremem/profiles.py`, `puremem/extractor.py`):
-  - Built-in Target Profiles (`mas-0.12.10`, `mas-0.12.15`, `mas-0.12.18`, `mas-0.12.20`, `mas-mobile-0.13.0`, `mas-mobile-cn801250`, `mas-mobile-p2.2.5a3`) and Overlays (`mas-official-spritepacks`, `mas-chinese-patch`).
+  - Built-in Target Profiles (`mas-0.12.10`, `mas-0.12.15`, `mas-0.12.18`, `mas-0.12.20`, `mas-mobile-masl-0.12.20`, `mas-mobile-0.13.0`, `mas-mobile-cn801250`, `mas-mobile-p2.2.5a3`) and Overlays (`mas-official-spritepacks`, `mas-chinese-patch`).
   - Extracts profiles directly from PC `game/` directories (`.rpy`/`.rpyc` RPC2), Android `.apk` packages, or reference saves (keys/structure only — no personal values).
   - Security first: external `./profiles` directories and Python `Transform` hooks are disabled by default and require explicit opt-in.
 - **Three Interfaces**:
