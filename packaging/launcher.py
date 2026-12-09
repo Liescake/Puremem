@@ -177,7 +177,7 @@ def _selftest(reference: str = "") -> int:
             ok = ok and not leaked
         from puremem.pickle_ir import as_str, load_persistent_ir
 
-        ref_ir = load_persistent_ir(reference_persistent)
+        ref_ir = load_persistent_ir(reference)
         probe_literals = [
             str(as_str(v))
             for k, v in (ref_ir.state or {}).items()

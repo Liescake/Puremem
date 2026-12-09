@@ -241,6 +241,138 @@ class TestPmpatchStashAndRestore(unittest.TestCase):
             finally:
                 win.close()
 
+    def test_acs_slot_restore_and_ab_submod_spritepack_intersection_roundtrip(self) -> None:
+        """Verify L4:acs restore/dedup and A<->B migration when both sides have submods & overlapping spritepacks."""
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            profiles_dir = td / "profiles"
+            overlays_dir = profiles_dir / "overlays"
+            overlays_dir.mkdir(parents=True)
+
+            # Shared intersection spritepacks installed on BOTH A and B:
+            #   clothes: shared_dress, acs: shared_headband
+            # A-only: hair=only_a_hair, acs=only_a_clip, submod=_ep_a_progress
+            # B-only: clothes=only_b_dress, submod=_b_side_progress
+            ov_shared = {
+                "schema_version": 1,
+                "kind": "overlay",
+                "id": "shared-spritepacks",
+                "name": "Shared Spritepacks",
+                "databases_add": {
+                    "_mas_selspr_clothes_db": ["shared_dress"],
+                    "_mas_selspr_acs_db": ["shared_headband"],
+                },
+            }
+            ov_a_only = {
+                "schema_version": 1,
+                "kind": "overlay",
+                "id": "a-side-overlay",
+                "name": "A-side Mods & Spritepacks",
+                "top_level_keys_add": ["_ep_a_progress"],
+                "databases_add": {
+                    "_mas_selspr_hair_db": ["only_a_hair"],
+                    "_mas_selspr_acs_db": ["only_a_clip"],
+                },
+            }
+            ov_b_only = {
+                "schema_version": 1,
+                "kind": "overlay",
+                "id": "b-side-overlay",
+                "name": "B-side Mods & Spritepacks",
+                "top_level_keys_add": ["_b_side_progress"],
+                "databases_add": {
+                    "_mas_selspr_clothes_db": ["only_b_dress"],
+                },
+            }
+            for ov in (ov_shared, ov_a_only, ov_b_only):
+                (overlays_dir / f"{ov['id']}.json").write_text(
+                    json.dumps(ov, ensure_ascii=False), encoding="utf-8"
+                )
+
+            # 1) Build A-side save: wearing intersection dress + intersection acs + A-only hair + A-only acs
+            ir_a = load_persistent_ir(SAMPLE_PERSISTENT)
+            ir_a.state[Py2Bytes(b"_ep_a_progress")] = 42
+            ir_a.state[Py2Bytes(b"_mas_monika_clothes")] = Py2Unicode("shared_dress")
+            ir_a.state[Py2Bytes(b"_mas_monika_hair")] = Py2Unicode("only_a_hair")
+            acs_list = _get_state_entry(ir_a.state, "_mas_acs_bbh_list")[1]
+            acs_list.list_items[:] = [Py2Unicode("shared_headband"), Py2Unicode("only_a_clip")]
+            a_save = td / "A_persistent"
+            save_persistent_ir(ir_a, a_save)
+
+            # 2) Clean A -> B (B has shared-spritepacks + b-side-overlay)
+            reg = ProfileRegistry(search_dirs=[profiles_dir])
+            prof_b = reg.resolve(
+                "mas-0.12.20",
+                overlay_ids=["mas-chinese-patch", "mas-official-spritepacks", "shared-spritepacks", "b-side-overlay"],
+            )
+            b_clean = td / "B_from_A"
+            a_stash = td / "A_detached.pmpatch"
+            res_ab = PersistentPurifier(prof_b).clean(
+                a_save,
+                b_clean,
+                options=CleanOptions(mode="strict", stash_output_path=a_stash),
+            )
+            self.assertTrue(a_stash.is_file())
+
+            ir_b = load_persistent_ir(b_clean)
+            # Intersection outfit & accessory MUST remain intact on B!
+            self.assertEqual(as_str(_get_state_entry(ir_b.state, "_mas_monika_clothes")[1]), "shared_dress")
+            b_acs = [as_str(x) for x in _get_state_entry(ir_b.state, "_mas_acs_bbh_list")[1].list_items]
+            self.assertIn("shared_headband", b_acs)
+            # A-only hair & A-only clip & A-only submod MUST be cleaned/reverted on B!
+            self.assertEqual(as_str(_get_state_entry(ir_b.state, "_mas_monika_hair")[1]), "def")
+            self.assertNotIn("only_a_clip", b_acs)
+            self.assertIsNone(_get_state_entry(ir_b.state, "_ep_a_progress"))
+
+            # 3) Simulate playing on B: keep wearing shared_dress + shared_headband, add B-only submod progress
+            ir_b.state[Py2Bytes(b"_b_side_progress")] = 99
+            b_after = td / "B_after_play"
+            save_persistent_ir(ir_b, b_after)
+
+            # 4) Migrate B -> A: clean B-only items with A's overlays, then restore A_detached.pmpatch (--include-state)
+            prof_a = reg.resolve(
+                "mas-0.12.20",
+                overlay_ids=["mas-chinese-patch", "mas-official-spritepacks", "shared-spritepacks", "a-side-overlay"],
+            )
+            a_from_b = td / "A_from_B_clean"
+            b_stash = td / "B_detached.pmpatch"
+            PersistentPurifier(prof_a).clean(
+                b_after,
+                a_from_b,
+                options=CleanOptions(mode="strict", stash_output_path=b_stash),
+            )
+            a_final = td / "A_final_restored"
+            rres = restore_from_stash(
+                a_from_b,
+                a_stash,
+                a_final,
+                options=RestoreOptions(include_state=True, conflict_policy="overwrite"),
+            )
+            self.assertGreater(len(rres.restored_items), 0)
+
+            ir_final = load_persistent_ir(a_final)
+            # Intersection outfit preserved, A-only hair & A-only acs & A-only submod restored, B-only submod cleanly detached
+            self.assertEqual(as_str(_get_state_entry(ir_final.state, "_mas_monika_clothes")[1]), "shared_dress")
+            self.assertEqual(as_str(_get_state_entry(ir_final.state, "_mas_monika_hair")[1]), "only_a_hair")
+            final_acs = [as_str(x) for x in _get_state_entry(ir_final.state, "_mas_acs_bbh_list")[1].list_items]
+            self.assertIn("shared_headband", final_acs)
+            self.assertIn("only_a_clip", final_acs)
+            self.assertEqual(_get_state_entry(ir_final.state, "_ep_a_progress")[1], 42)
+            self.assertIsNone(_get_state_entry(ir_final.state, "_b_side_progress"))
+
+            # 5) Re-applying the same stash must NOT duplicate only_a_clip in _mas_acs_bbh_list
+            a_final_2 = td / "A_final_restored_twice"
+            restore_from_stash(
+                a_final,
+                a_stash,
+                a_final_2,
+                options=RestoreOptions(include_state=True, conflict_policy="overwrite"),
+            )
+            final_acs_2 = [as_str(x) for x in _get_state_entry(load_persistent_ir(a_final_2).state, "_mas_acs_bbh_list")[1].list_items]
+            self.assertEqual(final_acs_2.count("only_a_clip"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

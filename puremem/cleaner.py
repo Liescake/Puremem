@@ -610,6 +610,30 @@ class PersistentPurifier:
                                 )
                             )
 
+        # 4.3b Active clothes & hair (_mas_monika_clothes / _mas_monika_hair)
+        for state_key, db_name in (
+            ("_mas_monika_clothes", "_mas_selspr_clothes_db"),
+            ("_mas_monika_hair", "_mas_selspr_hair_db"),
+        ):
+            if self.profile.databases.get(db_name) and state_key not in mapped_fields:
+                se = _get_state_entry(state, state_key)
+                if se:
+                    sv = as_str(se[1])
+                    if sv and sv != "def" and not self.profile.is_allowed_db_entry(db_name, sv):
+                        findings.append(
+                            Finding(
+                                id=f"L4:state:{state_key}",
+                                layer="L4",
+                                category="active_state",
+                                severity="critical",
+                                location=f"persistent.{state_key}",
+                                action="reset",
+                                detail=f"Equipped non-target {state_key} {sv!r} is not in target profile; reset to 'def'",
+                                submod_hint=self._hint(sv, db_name=db_name, default="Spritepacks"),
+                                meta={"key": state_key, "reset_to": Py2Unicode("def")},
+                            )
+                        )
+
         # 4.4 _mas_previous_moni_state
         moni_state_entry = _get_state_entry(state, "_mas_previous_moni_state")
         if moni_state_entry and isinstance(moni_state_entry[1], tuple) and len(moni_state_entry[1]) >= 2:

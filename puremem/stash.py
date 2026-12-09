@@ -326,27 +326,38 @@ class StashCollector:
                 return True
             return False
 
-        # 8. Ephemeral list item removal (event_list / _mas_acs_*_list) — record metadata for transparency
-        if finding.action == "delete" and "list_key" in meta and ("index" in meta or "list_index" in meta):
+        # 8. List item removal (event_list by index, or _mas_acs_*_list by value)
+        if finding.action == "delete" and "list_key" in meta:
             lkey = str(meta["list_key"])
-            lidx = int(meta["index"] if "index" in meta else meta["list_index"])
             entry = _get_state_entry(state, lkey)
-            if entry and isinstance(entry[1], PickleObject) and 0 <= lidx < len(entry[1].list_items):
-                self.payload_entries[finding.id] = {"value": copy.deepcopy(entry[1].list_items[lidx])}
-                self.items.append(
-                    StashItemMeta(
-                        id=finding.id,
-                        layer=finding.layer,
-                        category=finding.category,
-                        location=finding.location,
-                        restore_tier=tier,
-                        kind="list_item",
-                        detail=finding.detail,
-                        submod_hint=finding.submod_hint,
-                        meta={"list_key": lkey},
+            if entry and isinstance(entry[1], PickleObject):
+                captured_val = None
+                if "index" in meta or "list_index" in meta:
+                    lidx = int(meta["index"] if "index" in meta else meta["list_index"])
+                    if 0 <= lidx < len(entry[1].list_items):
+                        captured_val = copy.deepcopy(entry[1].list_items[lidx])
+                elif "value" in meta:
+                    target_val = str(meta["value"])
+                    for elem in entry[1].list_items:
+                        if as_str(elem) == target_val:
+                            captured_val = copy.deepcopy(elem)
+                            break
+                if captured_val is not None:
+                    self.payload_entries[finding.id] = {"value": captured_val}
+                    self.items.append(
+                        StashItemMeta(
+                            id=finding.id,
+                            layer=finding.layer,
+                            category=finding.category,
+                            location=finding.location,
+                            restore_tier=tier,
+                            kind="list_item",
+                            detail=finding.detail,
+                            submod_hint=finding.submod_hint,
+                            meta={"list_key": lkey},
+                        )
                     )
-                )
-                return True
+                    return True
             return False
 
         return False
@@ -701,15 +712,20 @@ def restore_from_stash(
             restored.append(item)
             continue
 
-        # Ephemeral list_item restore (event_list)
+        # List item restore (optional_state _mas_acs_*_list or ephemeral event_list)
         if item.kind == "list_item":
             lkey = str(item.meta.get("list_key", ""))
             le = _get_state_entry(state, lkey)
             if not le or not isinstance(le[1], PickleObject):
                 skipped.append((item, f"target list {lkey!r} missing"))
                 continue
+            val = _adapt_val(copy.deepcopy(entry["value"]))
+            val_s = as_str(val)
+            if val_s is not None and any(as_str(x) == val_s for x in le[1].list_items):
+                skipped.append((item, f"value {val_s!r} already present in {lkey!r}"))
+                continue
             if not opts.dry_run:
-                le[1].list_items.append(_adapt_val(copy.deepcopy(entry["value"])))
+                le[1].list_items.append(val)
                 touched_attrs.add(lkey)
             restored.append(item)
             continue
