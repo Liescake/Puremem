@@ -13,6 +13,7 @@
   },
   "databases_add": {
     "_mas_event_init_lockdb": [
+      "mas_reaction_gift_clothes_hatana_tracen_uniform",
       "mas_wrs_bilibili",
       "mas_wrs_monikacloud"
     ],
@@ -138,8 +139,10 @@
       "stypetealribbon",
       "stypewineribbon",
       "stypeyellowribbon",
+      "sunflower_necklace",
       "supergameboygreenribbon",
       "tanktop",
+      "tracenuniformcosplay",
       "transgenderpridethemedribbon",
       "triforce_necklace",
       "tshirtjurassicpark",
@@ -272,8 +275,10 @@
       "stypetealribbon",
       "stypewineribbon",
       "stypeyellowribbon",
+      "sunflower_necklace",
       "supergameboygreenribbon",
       "tanktop",
+      "tracenuniformcosplay",
       "transgenderpridethemedribbon",
       "triforce_necklace",
       "tshirtjurassicpark",
@@ -309,6 +314,8 @@
       "briaryoung_mini_ribbon_sky_blue",
       "briaryoung_mini_ribbon_white",
       "briaryoung_mini_ribbon_yellow",
+      "hatana_tracen_uniform_head_bow_white",
+      "hatana_uma_ears",
       "historyvariety_anchor_necklace",
       "historyvariety_animalcrossing_necklace",
       "historyvariety_cactus_necklace",
@@ -319,6 +326,10 @@
       "historyvariety_sunflower_necklace",
       "historyvariety_triforce_necklace",
       "multimokia_bow_black",
+      "orcaramelo_hatsune_miku_headset",
+      "orcaramelo_hatsune_miku_twinsquares",
+      "orcaramelo_sakuya_izayoi_headband",
+      "orcaramelo_sakuya_izayoi_strandbow",
       "orcaramelo_twinribbon_blue",
       "orcaramelo_twinribbon_green",
       "orcaramelo_twinribbon_pink",
@@ -357,6 +368,7 @@
       "finale_sweatervest_blue",
       "finale_tanktop",
       "finale_turtleneck_sweater_beige",
+      "hatana_tracen_uniform",
       "mayjay_pink_kimono",
       "multimokia_wine_asymmetrical_pullover"
     ],
@@ -373,6 +385,7 @@
       "briaryoung_twin_braids",
       "briaryoung_usagi_braided",
       "echo_ponytailshort",
+      "hatana_down_ears_hidden",
       "orcaramelo_twinbun",
       "orcaramelo_usagi"
     ],
@@ -498,8 +511,10 @@
       "stypetealribbon",
       "stypewineribbon",
       "stypeyellowribbon",
+      "sunflower_necklace",
       "supergameboygreenribbon",
       "tanktop",
+      "tracenuniformcosplay",
       "transgenderpridethemedribbon",
       "triforce_necklace",
       "tshirtjurassicpark",
@@ -509,6 +524,9 @@
       "whiteonredpolkadotribbon",
       "wineasymmetricalpullover",
       "yellowtwinribbon"
+    ],
+    "event_database": [
+      "mas_reaction_gift_clothes_hatana_tracen_uniform"
     ]
   }
 }
