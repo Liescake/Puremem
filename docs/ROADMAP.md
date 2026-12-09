@@ -34,7 +34,7 @@
 | **P0 / IT-01** | **不同穿着与 Spritepacks 互迁**（穿着第三方/豪华版服装、发型、配饰、自定义房间 → 无对应素材的同版本端） | 验证 PureMem 自动将当前穿着（L4 `monika_chr` 服装/发型/配饰/自定义房间）安全回退至原生默认，清理悬空礼物队列；目标端零报错启动且好感无损；切回原端时可通过 `.pmpatch` 恢复装扮与记录 | ✅ **已实机通过**（A 端穿着 `beryl_off_shoulder` + `beryl_side_pony` + `beryl_headband` → 净化至纯净 B 端零报错回写 → `--include-state` 回迁 A 端零报错恢复服发；发现 `L4:acs` 配饰槽位恢复待补强） |
 | **P0 / IT-02** | **不同 Submod 组合互迁（A 端装集 X ↔ B 端装集 Y）** | 在 `v0.12.20` 上验证 A 端（如 Extra Plus + Selector City + Friends of Monika 插件等）与 B 端（纯净版或另一组 Submod）之间通过「选择性保留 + `.pmpatch`」双向切换，零崩溃、最新好感零覆盖、双方 Submod 进度互不丢失 | ✅ **已实机通过**（216 项污染净化 + `.pmpatch` 暂存 → 纯净 B 端运行推进好感至 `368.883` → 恢复 174 项回 A 端零报错且最新好感零覆盖，跳过 41 项瞬态队列） |
 | **P1 / IT-03** | **官方 Standard (`Mod.zip`) ↔ Deluxe (`Mod-Dlx.zip` + `spritepacks-combined.zip`)** | 验证豪华版自带官方精灵包与标准版之间的无缝切换（叠加 `mas-official-spritepacks` Overlay 或安全回退） | ⏳ 待实机验收 |
-| **P1 / IT-04** | **同版本跨平台不同装扮/模组**（PC Windows ↔ Android MASL） | 结合主线二，验证跨平台且两侧 Submod/穿着不一致时的完整迁移与 `.pmpatch` 往返闭环 | ⏳ 待实机验收 |
+| **P1 / IT-04** | **同版本跨平台不同装扮/模组**（PC Windows ↔ Android MASL） | 结合主线二，验证跨平台且两侧 Submod/穿着不一致时的完整迁移与 `.pmpatch` 往返闭环 | ✅ **双向实机闭环通过**（PC 装 Extra++Selector City+象棋+13 第三方精灵包并穿着三件套 ↔ Android `MASL V3.0.2` 装 Extra++MASL 预装精灵包：正向保留交集 Extra+ 39 项零报错运行并推进好感至 `368.867`；逆向剥离 13 项 MASL 独占 + `.pmpatch` 恢复 55 项 PC 独占与三件套，PC 端零报错继承 `368.867→369.050`） |
 
 #### 主线二：国外安卓发行版 ↔ 官方 PC 发行版双向无损转换
 | 编号 / 优先级 | 转换方向（源 → 目标） | 核心技术点与验收标准 | 状态 |

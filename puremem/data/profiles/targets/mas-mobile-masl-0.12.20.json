@@ -54,7 +54,7 @@
       "orcaramelo_sakuya_izayoi_strandbow"
     ]
   },
-  "submod_rules": [
+  "submod_rules_add": [
     {
       "name": "MASL Android Launcher",
       "prefixes": ["_masl_"]
