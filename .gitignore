@@ -1,0 +1,35 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.spec
+
+# Local MAS installations, personal saves, and test output artifacts
+MAS-*/
+samples/
+samples_*/
+out/
+out_*/
+test/
+.tmp*/
+*.save
+*.bak
+*.tmp
+*.pmpatch
+
+# Local agent / internal handoff & audit notes
+.agents/
+HANDOFF.md
+AUDIT_REPORT.md
+
+# Local editor / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

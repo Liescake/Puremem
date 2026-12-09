@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "target",
+  "id": "mas-0.12.10",
+  "name": "Monika After Story 0.12.10",
+  "description": "Incremental downgrade target profile for MAS 0.12.10, removing 0.12.11-0.12.18 additions.",
+  "provenance": {
+    "sources": [
+      "official-release:Monika_After_Story-0.12.10-Mod.zip/game (delta vs MAS-0.12.20-CN-Pure)"
+    ],
+    "generated_at": "2026-12-09T04:13:28+00:00",
+    "generator": "puremem-extractor/0.5.0",
+    "counts": {
+      "top_level_keys_remove": 2,
+      "top_level_keys_add": 1,
+      "databases_remove_entries": 20,
+      "databases_add_entries": 0
+    }
+  },
+  "mas_version": "0.12.10",
+  "target_engine": "renpy6_py2",
+  "extends": "mas-0.12.18",
+  "top_level_keys_add": [
+    "do_not_delete"
+  ],
+  "top_level_keys_remove": [
+    "_mas_is_backup",
+    "_mas_pm_snitched_on_chibika"
+  ],
+  "databases_remove": {
+    "_mas_event_init_lockdb": [
+      "anni_6",
+      "anni_7",
+      "anni_8",
+      "greeting_found_nou_shirt",
+      "greeting_o31_hatana_2b",
+      "mas_backup_restored",
+      "mas_mood_guilty",
+      "mas_mood_insecure",
+      "mas_mood_loved",
+      "mas_scary_story_prison_escape"
+    ],
+    "event_database": [
+      "anni_6",
+      "anni_7",
+      "anni_8",
+      "mas_backup_restored",
+      "mas_mood_guilty",
+      "mas_mood_insecure",
+      "mas_mood_loved",
+      "mas_scary_story_prison_escape"
+    ],
+    "greeting_database": [
+      "greeting_found_nou_shirt",
+      "greeting_o31_hatana_2b"
+    ]
+  }
+}

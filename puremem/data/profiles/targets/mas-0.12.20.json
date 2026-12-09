@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "target",
+  "id": "mas-0.12.20",
+  "name": "Monika After Story 0.12.20 (Vanilla)",
+  "description": "Official vanilla MAS 0.12.20 incremental profile extending mas-0.12.18 (+anni_9 & anniversary pattern).",
+  "mas_version": "0.12.20",
+  "extends": "mas-0.12.18",
+  "provenance": {
+    "sources": [
+      "pristine-install:MAS-0.12.20-CN-Pure/game (delta vs 0.12.18)"
+    ],
+    "generated_at": "2026-12-08T12:38:22+00:00",
+    "generator": "puremem-extractor/0.4.1"
+  },
+  "databases_add": {
+    "event_database": [
+      "anni_9"
+    ],
+    "_mas_event_init_lockdb": [
+      "anni_9"
+    ]
+  },
+  "database_key_patterns": {
+    "event_database": [
+      "^anni_\\d+(week|month)?$"
+    ],
+    "_mas_event_init_lockdb": [
+      "^anni_\\d+(week|month)?$"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "puremem"
+version = "0.5.0"
+description = "Monika After Story modular persistent memory purifier and converter"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+tui = ["textual>=1.0"]
+gui = ["PySide6>=6.7"]
+all = ["textual>=1.0", "PySide6>=6.7"]
+
+[project.scripts]
+puremem = "puremem.cli:main"
+puremem-tui = "puremem.tui:run_tui"
+puremem-gui = "puremem.gui:run_gui"
+
+[tool.setuptools.packages.find]
+include = ["puremem*"]
+
+[tool.setuptools.package-data]
+puremem = [
+    "data/profiles/targets/*.json",
+    "data/profiles/overlays/*.json",
+    "locales/*.json",
+]

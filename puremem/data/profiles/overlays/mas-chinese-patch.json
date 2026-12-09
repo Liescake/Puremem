@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "overlay",
+  "id": "mas-chinese-patch",
+  "name": "MAS Chinese Patch",
+  "description": "Preserve MAS Chinese Patch registry entry, Chinese UI language, seen translations, and CN window reactions (bilibili, monikacloud).",
+  "databases_add": {
+    "_mas_windowreacts_database": [
+      "mas_wrs_bilibili",
+      "mas_wrs_monikacloud"
+    ]
+  },
+  "preserve_languages": [
+    "chinese"
+  ],
+  "preserve_seen_translates": true,
+  "preserve_submod_registry_keys": [
+    "MAS Chinese Patch"
+  ]
+}
