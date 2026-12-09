@@ -1,5 +1,7 @@
 # PureMem — Monika After Story Memory Purifier & Converter
 
+> **Current Stage (`v0.5.0` — Static Enumeration Test Build / 静态枚举测试版)**: This release uses declarative static profile/overlay whitelists and prefix-based submod enumeration rules. It is an **early test build** — always back up your `Monika After Story` save directory and test on a copy first.
+
 **PureMem** is a zero-code-execution, modular persistent memory (`persistent` & `db.mcal`) purifier, cross-engine/cross-version converter, reversible `.pmpatch` stash tool, and read-only save health diagnostics utility for *Monika After Story* (MAS).
 
 ## Key Features

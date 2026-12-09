@@ -16,16 +16,16 @@ import sys
 import tempfile
 
 APP_VERSION = "0.5.0"
-BUILD_LABEL = "早期测试版 / Early Test Build"
+BUILD_LABEL = "静态枚举测试版 / Static Enumeration Test Build"
 CONTACT_QQ = "3869931049"
 CONTACT_MAIL = "3869931049@qq.com"
 NOTICE_MARKER = os.path.join(
-    os.environ.get("APPDATA") or os.path.expanduser("~"), "PureMem", "notice_seen_v050.txt"
+    os.environ.get("APPDATA") or os.path.expanduser("~"), "PureMem", "notice_seen_v050_static_enum.txt"
 )
 
 NOTICE_HTML = (
-    f"<div style='font-size:15pt; font-weight:600;'>PureMem v{APP_VERSION} &mdash; 早期测试版</div>"
-    "<div style='color:#b45309; font-weight:600;'>Early Test Build &middot; 未完成的测试构建，仅用于收集测试反馈</div>"
+    f"<div style='font-size:15pt; font-weight:600;'>PureMem v{APP_VERSION} &mdash; 静态枚举测试版</div>"
+    "<div style='color:#b45309; font-weight:600;'>Static Enumeration &middot; Early Test Build &middot; 当前为测试阶段构建，仅用于收集测试反馈</div>"
     "<hr>"
     "<b>使用前请务必</b><br>"
     "① 先备份 <code>%APPDATA%&#92;RenPy&#92;Monika After Story&#92;</code> 整个文件夹<br>"
@@ -152,7 +152,7 @@ def _selftest(reference: str = "") -> int:
     win = PurememMainWindow(locale_code="zh_CN")
     win.setWindowTitle(f"{win.windowTitle()}  |  v{APP_VERSION} {BUILD_LABEL}")
     print(f"[5] GUI window constructed: {win.windowTitle()!r}", flush=True)
-    ok = ok and "早期测试版" in win.windowTitle()
+    ok = ok and "测试版" in win.windowTitle()
     win.close()
 
     if reference:

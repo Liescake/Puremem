@@ -56,7 +56,7 @@
 
 ---
 
-- **v0.5.0 — `.pmpatch` 可逆剥离暂存、跨引擎转译与现代化双页签 GUI（第四阶段，已完成）**
+- **v0.5.0（静态枚举版本 / Static Enumeration Test Build）— `.pmpatch` 可逆剥离暂存、跨引擎转译、海外 MASL 适配、交互层交叉预警与双页签 GUI（测试阶段）**
   - 新增 `puremem/engine_compat.py`（Ren'Py 8/Py3 ↔ Ren'Py 6.99/Py2 跨引擎转译 + Affection v2→v1 降级）与 `extract-profile --apk` 全自动提取
   - 新增 `puremem/stash.py`（标准 ZIP `.pmpatch` 容器、三层 `restore_tier` 安全分级、`keep-target`/`overwrite` 冲突策略、硬性保护最新好感/进度）
   - CLI (`--stash` / `stash-inspect` / `restore`)、TUI 双页签、PySide6 GUI 双页签现代化主题美化与 100% i18n
@@ -113,3 +113,32 @@ detached_YYYYMMDD_HHMMSS.pmpatch  (ZIP)
   - 覆盖「重度污染（含 L2 外部类对象）→ 净化产出 `.pmpatch` → 模拟纯净期推进好感与新事件 → 选择性恢复单个模组」，验证最新好感/进度零覆盖、选中模组数据 100% 回归、瞬态队列默认不误恢复。
 - **VMware 沙箱实机闭环**：
   - 多模组存档净化并生成 `.pmpatch` → 纯净沙箱运行推进好感度并回写 → 重装 `Extra Plus` 并从 `.pmpatch` 恢复其数据回最新存档 → 实机加载零报错且最新好感与旧模组进度同时完整保留。
+
+---
+
+## 下一阶段架构演进：引用完整性校验与工程拆分（v0.6.0 规划）
+
+> 目标：将部分依赖人工白名单枚举的兼容性检查升级为**基于静态符号与引用图的完整性校验**，并拆解偏大的 UI 模块控制单文件复杂度。
+
+### 1. 目标端符号索引（Profile Schema 扩展）
+在 Target Profile JSON 中新增可选的 `symbols` 节（无该字段时平滑回退现有白名单逻辑）：
+- `symbols.labels`：从 `.rpyc` AST `Label` 节点与 `.rpy` 提取的全量合法对话/事件入口。
+- `symbols.store_globals`：从 `.rpyc` AST `Init` / `Python` / `Define` / `Default` 及 `class`/`def` 节点提取的合法 `store.*` 符号表。
+- `symbols.builtin_modules`：按 `target_engine`（`renpy6_py2` / `renpy8_py3`）预置的 Ren'Py/Python 原生允许反序列化模块前缀。
+- `symbols.resources`：从 `mod_assets/**/*.json` 与 `.rpyc` 注册语句提取的 `clothes` / `hair` / `acs` / `backgrounds` 资源 ID。
+
+### 2. 引用完整性校验实现矩阵
+
+| 校验对象 | 层级 | 校验算法 | 不通过时的处置策略 |
+| :--- | :---: | :--- | :--- |
+| **自定义类 / 函数对象** | L2 | Pickle IR `GLOBAL` / `callable_ref`：`store.*` 查 `symbols.store_globals`，其余查 `builtin_modules` | 剥离并暂存入 `.pmpatch`，防止反序列化崩溃 |
+| **事件 / 对话入口** | L3 | 核对 `event_database` / `greeting_database` / `farewell_database` / `event_list` key ∈ `symbols.labels` | 剥离并暂存入 `.pmpatch`（`recommended`） |
+| **条件表达式 (`conditional`)** | L5 | 用 `ast.parse(expr, mode="eval")` 提取所有自由变量/函数名，排除内置名后核对 `symbols.store_globals` | 原生事件 `conditional` 安全置 `None` 并暂存；提示缺失符号名（如 `mas_canShowisland`） |
+| **当前穿戴与房间资源** | L4 | 核对当前服装/发型/配饰/背景是否存在于 `symbols.resources` | 安全回退为默认状态，原状态暂存 `.pmpatch` |
+| **换装预设与精灵包交叉冲突** | L4+ | 检测到清理了 `Spritepacks` 且保留/允许了换装预设类 Submod | 在三端给出显式黄色预警，提醒补装精灵包或重存预设（不盲删未知字典） |
+| **顶层孤立键 / 跨引擎与好感** | L1 / Compat | 维持现有 Profile 白名单（`strict`/`conservative`）+ `engine_compat.py` + `diagnostics.py` 只读校验 | 保持确定性语义转换与只读诊断底线 |
+
+### 3. 模块改造与落地节奏
+1. **Phase 1（优先，高性价比）**：在 `cleaner.py` 上线 `conditional` AST 未定义符号校验与换装/精灵包清理交叉预警；补充 `tests/test_integrity.py`。
+2. **Phase 2（全量符号校验）**：扩展 `extractor.py` 解析 `.rpyc` 内嵌 `Python`/`Define`/`Default` 符号与 `profiles.py` `symbols` 合并，升级 L2 `GLOBAL` 与 L3 `labels` 校验并更新内置 Profile。
+3. **Phase 3（现场索引与模块瘦身）**：三端接入 `--target-game-dir` 运行时实时符号索引（免预置 Profile 直用）；按页签与弹窗拆分 `gui.py`（控制单文件体量在舒适区）。

@@ -13,14 +13,14 @@ VSVersionInfo(
     StringFileInfo([
       StringTable('080404b0', [
         StringStruct('CompanyName', 'PureMem (independent fan tool)'),
-        StringStruct('FileDescription', 'PureMem 0.5.0 早期测试版 (Early Test Build) - MAS save purifier & converter'),
+        StringStruct('FileDescription', 'PureMem 0.5.0 静态枚举测试版 (Static Enumeration Test Build) - MAS save purifier & converter'),
         StringStruct('FileVersion', '0.5.0.0'),
         StringStruct('InternalName', 'PureMem'),
-        StringStruct('LegalCopyright', '2026 PureMem. Early Test Build - testing only.'),
+        StringStruct('LegalCopyright', '2026 PureMem. Static Enumeration Early Test Build - testing only.'),
         StringStruct('OriginalFilename', 'PureMem.exe'),
-        StringStruct('ProductName', 'PureMem 0.5.0 Early Test Build'),
+        StringStruct('ProductName', 'PureMem 0.5.0 Static Enumeration Test Build'),
         StringStruct('ProductVersion', '0.5.0.0'),
-        StringStruct('Comments', '早期测试版（Early Test Build），仅供测试反馈。QQ 3869931049 / 3869931049@qq.com')
+        StringStruct('Comments', '静态枚举测试版（Static Enumeration Test Build），当前处于测试阶段，仅供测试反馈。QQ 3869931049 / 3869931049@qq.com')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [2052, 1200])])
