@@ -2607,7 +2607,33 @@
       "group": "Auto Outfit Change",
       "prefixes": [
         "auto_outfit",
-        "aoc_"
+        "aoc_",
+        "hair_down_suntime_states",
+        "monika_sethair_",
+        "monika_setoutfit_"
+      ]
+    },
+    {
+      "group": "Outfit Selector (MAS-Outfits)",
+      "prefixes": [
+        "monika_outfit_",
+        "kventis_outfit",
+        "outfit_saver"
+      ]
+    },
+    {
+      "group": "Fast Outfit Changer",
+      "prefixes": [
+        "fast_outfit",
+        "foc_"
+      ]
+    },
+    {
+      "group": "Ultimate Random Submod",
+      "prefixes": [
+        "ultimate_random",
+        "urs_",
+        "random_outfit"
       ]
     },
     {

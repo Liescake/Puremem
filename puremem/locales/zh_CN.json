@@ -253,5 +253,6 @@
   "log.clean_success": "[导出成功] 已清理 {applied} 项、保留 {skipped} 项！新记忆文件已保存至：{path}（{orig_size} → {new_size} 字节）",
   "log.clean_mcal_success": "[导出成功] 纪念日历已同步保存至：{path}",
   "log.clean_error": "[导出失败] 处理过程中出现异常：{error}",
-  "log.autodetect_ok": "[自动寻找] 已找到莫妮卡记忆文件：{path}"
+  "log.autodetect_ok": "[自动寻找] 已找到莫妮卡记忆文件：{path}",
+  "warn.outfit_preset_cross": "检测到你清理了 {count} 项服装/发型/配饰（Spritepacks），但保留了换装相关模组（{submods}）。如果之前保存的装扮预设里用到了这些已清理的服饰，在目标版本点击一键换装可能会报错；建议同步补装对应精灵包，或进游戏后删除旧预设。"
 }

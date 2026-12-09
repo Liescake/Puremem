@@ -253,5 +253,6 @@
   "log.clean_success": "[Success] Cleaned {applied} item(s), kept {skipped} item(s). Saved to: {path} ({orig_size} -> {new_size} bytes)",
   "log.clean_mcal_success": "[Success] Cleaned calendar saved to: {path}",
   "log.clean_error": "[Error] Export failed: {error}",
-  "log.autodetect_ok": "[Auto-Detect] Found persistent file: {path}"
+  "log.autodetect_ok": "[Auto-Detect] Found persistent file: {path}",
+  "warn.outfit_preset_cross": "You are cleaning {count} outfit/hair/accessory item(s) (Spritepacks) while keeping outfit/preset submod(s) ({submods}). If any saved outfit preset references those removed items, applying it in the target game may cause an error; consider installing the matching spritepacks or deleting old presets in-game."
 }

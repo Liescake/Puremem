@@ -220,6 +220,53 @@ class TestPurememGUI(unittest.TestCase):
             finally:
                 win.close()
 
+    def test_gui_outfit_preset_vs_spritepacks_cross_warning(self) -> None:
+        """Yellow cross-warning triggers live when cleaning Spritepacks while keeping an outfit/preset submod."""
+        from puremem.pickle_ir import Py2Bytes, Py2Unicode, load_persistent_ir, save_persistent_ir
+
+        with tempfile.TemporaryDirectory() as td:
+            src_p = Path(td) / "persistent_sc_sp"
+            ir = load_persistent_ir(SAMPLE_PERSISTENT)
+            # Inject Selector City (outfit preset submod) + third-party spritepack clothes
+            ir.state[Py2Bytes(b"_mj_sc_saved_outfits")] = {"casual": "custom_dress_xyz"}
+            ir.state[Py2Bytes(b"_mas_monika_clothes")] = Py2Unicode("custom_dress_xyz")
+            save_persistent_ir(ir, src_p)
+
+            win = PurememMainWindow(
+                initial_persistent=str(src_p),
+                initial_target="mas-0.12.20",
+                locale_code="zh_CN",
+            )
+            try:
+                win._overlay_checks["mas-official-spritepacks"].setChecked(True)
+                win._overlay_checks["mas-chinese-patch"].setChecked(True)
+                win.btn_scan.click()
+                self.app.processEvents()
+
+                self.assertIn("Selector City", win._submod_keep_checks)
+                self.assertIn("Spritepacks", win._submod_keep_checks)
+                # Both cleaned -> no cross-warning
+                self.assertNotIn("装扮预设", win.lbl_warning.text())
+
+                # Keep Selector City while still cleaning Spritepacks -> yellow cross-warning appears!
+                win._submod_keep_checks["Selector City"].setChecked(True)
+                self.app.processEvents()
+                self.assertIn("Selector City", win.lbl_warning.text())
+                self.assertIn("装扮预设", win.lbl_warning.text())
+
+                # Live switch to en_US -> English warning renders
+                win.set_locale("en_US")
+                self.app.processEvents()
+                self.assertIn("preset", win.lbl_warning.text().lower())
+                self.assertIn("Selector City", win.lbl_warning.text())
+
+                # Also keep Spritepacks -> cross-warning disappears
+                win._submod_keep_checks["Spritepacks"].setChecked(True)
+                self.app.processEvents()
+                self.assertNotIn("preset", win.lbl_warning.text().lower())
+            finally:
+                win.close()
+
 
 if __name__ == "__main__":
     unittest.main()

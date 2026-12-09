@@ -46,7 +46,11 @@ from .app_helpers import (
     list_available_targets,
     suggest_output_paths,
 )
-from .cleaner import PersistentPurifier
+from .cleaner import (
+    PersistentPurifier,
+    detect_outfit_preset_cross_warning,
+    format_outfit_preset_cross_warning,
+)
 from .diagnostics import SaveDiagnosis, diagnose_save_file
 from .extractor import build_overlay_from_findings, extract_profile_dict, write_extracted_profile
 from .i18n import Translator, list_available_locales
@@ -1628,6 +1632,25 @@ class PurememMainWindow(QMainWindow):
             dlg = SaveDiagnosticsDialog(self._tr, diag, parent=self)
             dlg.exec()
 
+    def _refresh_warning_banner(self) -> None:
+        report = self.last_report
+        if report is None:
+            self.lbl_warning.setVisible(False)
+            return
+        static_cross = detect_outfit_preset_cross_warning(report)
+        static_cross_msg = format_outfit_preset_cross_warning(*static_cross) if static_cross else None
+        msgs = [w for w in report.warnings if w != static_cross_msg]
+        dyn_cross = detect_outfit_preset_cross_warning(report, keep_finding_ids=self.keep_finding_ids)
+        if dyn_cross is not None:
+            cnt, mods = dyn_cross
+            msgs.append(self._t("warn.outfit_preset_cross", count=cnt, submods=", ".join(mods)))
+        if msgs:
+            self.lbl_warning.setText("⚠ " + "\n⚠ ".join(msgs))
+            self.lbl_warning.setVisible(True)
+        else:
+            self.lbl_warning.clear()
+            self.lbl_warning.setVisible(False)
+
     def _update_summary_label(self) -> None:
         report = self.last_report
         if report is None:
@@ -1651,6 +1674,7 @@ class PurememMainWindow(QMainWindow):
                     critical=sev["critical"],
                 )
             )
+        self._refresh_warning_banner()
 
     def _render_report(self, report: ScanReport, reset_selection: bool = True) -> None:
         self.last_report = report
@@ -1660,11 +1684,7 @@ class PurememMainWindow(QMainWindow):
         else:
             self.keep_finding_ids &= valid_ids
 
-        if report.warnings:
-            self.lbl_warning.setText("⚠ " + "\n⚠ ".join(report.warnings))
-            self.lbl_warning.setVisible(True)
-        else:
-            self.lbl_warning.setVisible(False)
+        self._refresh_warning_banner()
 
         self._table_findings = list(report.findings)
         self._syncing_selection = True

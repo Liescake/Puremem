@@ -58,6 +58,123 @@ _GIFT_QUEUE_EVENTS = {
 }
 
 
+OUTFIT_PRESET_SUBMOD_KEYWORDS: tuple[str, ...] = (
+    "selector city",
+    "selectorcity",
+    "auto outfit",
+    "auto hair",
+    "outfit selector",
+    "fast outfit",
+    "clothing saver",
+    "ultimate random",
+    "hair selector",
+    "sprite selector",
+    "cosplay",
+    "outfit",
+    "wardrobe",
+    "closet",
+    "dressup",
+    "clothes preset",
+    "换装",
+    "衣橱",
+)
+
+_SPRITEPACK_DB_NAMES: frozenset[str] = frozenset(
+    {
+        "_mas_selspr_clothes_db",
+        "_mas_selspr_hair_db",
+        "_mas_selspr_acs_db",
+        "_mas_filereacts_sprite_gifts",
+        "_mas_filereacts_reacted_map",
+        "_mas_sprites_json_gifted_sprites",
+    }
+)
+
+OUTFIT_PRESET_CROSS_WARN_TAG = "[outfit-preset-cross]"
+
+
+def _is_outfit_preset_submod_name(name: str) -> bool:
+    low = name.strip().lower()
+    if not low:
+        return False
+    return any(kw in low for kw in OUTFIT_PRESET_SUBMOD_KEYWORDS)
+
+
+def _is_spritepack_finding(f: Finding) -> bool:
+    if (f.submod_hint or "").lower() == "spritepacks":
+        return True
+    if str(f.meta.get("db", "")) in _SPRITEPACK_DB_NAMES:
+        return True
+    if f.id.startswith(("L4:acs:", "L4:state:_mas_monika_clothes", "L4:state:_mas_monika_hair")):
+        return True
+    return False
+
+
+def detect_outfit_preset_cross_warning(
+    report: ScanReport,
+    keep_finding_ids: set[str] | None = None,
+    keep_submods: set[str] | None = None,
+) -> tuple[int, list[str]] | None:
+    """Detect cleaning/removing Spritepacks while keeping an outfit/preset submod.
+
+    Returns ``(cleaned_spritepack_count, matched_outfit_submod_names)`` if both
+    conditions hold, otherwise ``None``.
+    """
+    keep_ids = keep_finding_ids or set()
+    keep_mods = keep_submods or set()
+
+    cleaned_spritepack_count = 0
+    kept_outfit_submods: set[str] = set()
+    cleaned_submods: set[str] = set()
+
+    for f in report.findings:
+        is_kept = (
+            f.action == "review"
+            or f.id in keep_ids
+            or (bool(f.submod_hint) and f.submod_hint in keep_mods)
+        )
+        if not is_kept:
+            if _is_spritepack_finding(f):
+                cleaned_spritepack_count += 1
+            if f.submod_hint:
+                cleaned_submods.add(f.submod_hint)
+        else:
+            if f.submod_hint and _is_outfit_preset_submod_name(f.submod_hint):
+                kept_outfit_submods.add(f.submod_hint)
+
+    if cleaned_spritepack_count == 0:
+        return None
+
+    for name in keep_mods:
+        if _is_outfit_preset_submod_name(name):
+            kept_outfit_submods.add(name)
+
+    # Also catch outfit/preset submods already allowed by the target profile / overlays
+    # (present in registered_submods with zero unkept findings to clean)
+    for reg_name in report.registered_submods:
+        if _is_outfit_preset_submod_name(reg_name) and reg_name not in cleaned_submods:
+            kept_outfit_submods.add(reg_name)
+
+    for ov in report.applied_overlays:
+        if _is_outfit_preset_submod_name(ov):
+            kept_outfit_submods.add(ov)
+
+    if not kept_outfit_submods:
+        return None
+
+    return cleaned_spritepack_count, sorted(kept_outfit_submods)
+
+
+def format_outfit_preset_cross_warning(cleaned_count: int, submods: list[str]) -> str:
+    """Plain-language warning message for CLI/report logs."""
+    mods_str = ", ".join(submods)
+    return (
+        f"检测到你清理了 {cleaned_count} 项服装/发型/配饰（Spritepacks），但保留了换装相关模组（{mods_str}）。"
+        "如果之前保存的装扮预设里用到了这些已清理的服饰，在目标版本点击一键换装可能会报错；"
+        "建议同步补装对应精灵包，或进游戏后删除旧预设。"
+    )
+
+
 def _find_foreign_globals(
     node: Any,
     profile_or_allowed: EffectiveProfile | set[str],
@@ -811,6 +928,13 @@ class PersistentPurifier:
             warnings=warnings,
             affection_diagnostics=aff_diag,
         )
+        cross_warn = detect_outfit_preset_cross_warning(
+            report,
+            keep_finding_ids=opts.keep_finding_ids,
+            keep_submods=opts.keep_submods,
+        )
+        if cross_warn is not None:
+            report.warnings.append(format_outfit_preset_cross_warning(*cross_warn))
         return ir, report
 
     def clean(

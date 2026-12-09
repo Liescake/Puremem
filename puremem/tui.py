@@ -29,7 +29,11 @@ from .app_helpers import (
     list_available_targets,
     suggest_output_paths,
 )
-from .cleaner import PersistentPurifier
+from .cleaner import (
+    PersistentPurifier,
+    detect_outfit_preset_cross_warning,
+    format_outfit_preset_cross_warning,
+)
 from .diagnostics import diagnose_save_file
 from .extractor import build_overlay_from_findings, extract_profile_dict, write_extracted_profile
 from .models import CleanOptions, Finding, RestoreOptions, ScanReport, StashItemMeta, StashManifest
@@ -374,8 +378,14 @@ class PurememTUI(App[None]):
             val_s = f"{ad.current_affection:.2f}" if ad.current_affection is not None else "invalid"
             mm_s = " [⚠ MISMATCH 回退风险]" if ad.has_backup_mismatch else ""
             summary += f" | 好感: {ad.status.upper()} v{ad.affection_version or '?'} ({val_s}){mm_s}"
-        if report.warnings:
-            summary += "\n⚠ " + " | ".join(report.warnings)
+        static_cross = detect_outfit_preset_cross_warning(report)
+        static_cross_msg = format_outfit_preset_cross_warning(*static_cross) if static_cross else None
+        warn_list = [w for w in report.warnings if w != static_cross_msg]
+        dyn_cross = detect_outfit_preset_cross_warning(report, keep_finding_ids=self.keep_finding_ids)
+        if dyn_cross is not None:
+            warn_list.append(format_outfit_preset_cross_warning(*dyn_cross))
+        if warn_list:
+            summary += "\n[bold yellow]⚠ " + " | ".join(warn_list) + "[/bold yellow]"
         self.query_one("#summary-bar", Static).update(summary)
 
         table.clear()
